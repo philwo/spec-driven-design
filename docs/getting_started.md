@@ -1,197 +1,113 @@
-# EGM Setup & Workflow Guide
-
-## Background
-
-The **Elephant-Goldfish Model (EGM)** is an implementation of Spec-Driven
-Development (SDD) based on Dave Rensin's foundational article
-[Elephants, Goldfish, and the New Golden Age of Software Engineering](https://medium.com/@drensin/elephants-goldfish-and-the-new-golden-age-of-software-engineering-c33641a48874).
-
-A general recommendation: start with the core philosophy before diving into the
-tools. Going through the conversational sequence once or twice, especially if
-you are unfamiliar with LLMs, will expose you to LLM quirks and develop your
-intuition for using them.
-
-If you do nothing else with EGM, do that a few times to see if you're getting
-better responses out of the LLMs than you were before. Other than your time,
-it's free, you don't have to install anything, and the instructions are labeled
-1 to N.
-
-If you like what that's doing for you, you'll start to notice some things. You
-won't like copy-pasting your prompts all the time. You'll see some repetition
-and wish the LLM could just do steps 1 to X on its own. The EGM framework is a
-result of that. A bunch of people that practiced it for a while noticed some
-emerging patterns and tried to make it easier to get started with fewer steps.
+# Setup and Workflow Guide
 
 ## Runtime Setup
 
-The EGM skills and personas are packaged as a plugin for **Antigravity**, **Claude Code**, **Claude Cowork**, **OpenAI Codex**, and **ChatGPT Work** (see [Harnesses](harnesses.md) for installation instructions).
+Spec-Driven Design (`sdd`) is packaged as an Antigravity plugin (see
+[Antigravity setup](antigravity.md) for installation instructions).
 
-1.  **Skills**: The skills in `skills/` can be installed via the plugin/extension
-    manifest. This guide shows their commands without a prefix (e.g.
-    `/egm-brainstorm`, `/egm-draft`, `/egm-review`); see
-    [Try your first design](../README.md#try-your-first-design) for how to
-    invoke them in Antigravity (agy CLI), Claude Code, and Codex, such as the
-    `/egm:` prefix.
-2.  **Personas**: The prompts in `agents/` define isolated system instructions
-    for subagents.
+1.  **Skills (`skills/`)**: Eight skills invoked with the `/sdd:` prefix (for
+    example `/sdd:brainstorm`, `/sdd:draft`, `/sdd:review`, `/sdd:lite`).
+2.  **Reviewer Personas (`agents/`)**: Eight read-only subagent definitions
+    invoked by the primary agent via `invoke_subagent` in fresh contexts.
+3.  **Resources (`resources/`)**: Shared execution rules and five document
+    standards read at runtime.
 
 ## Main Workflow
 
-While EGM has a "main workflow", this process is not a prescription. The skills
-are designed to be fluid. You can and should reach for them out of order if that
-suits your needs.
+The workflow is flexible rather than rigid. Use whichever skill addresses your
+current bottleneck, and skip formal design docs for trivial bug fixes that you
+can handle directly or with `/sdd:lite`.
 
-The general goal is to have:
+The goal is:
 
-*   Code that does what you want
-*   Documentation that explains why the code exists the way it does
-
-You may find yourself going back and forth between skills to solve your problem
-at hand, and this is encouraged. Do not forcibly use the design-first process if
-you believe you can one-shot a simple bug fix. Use the right tool for the job.
-
-Use whichever skill serves your immediate bottleneck.
+*   Code that does what you intended.
+*   Documentation that records why the code is designed that way.
 
 ### Core Loop
 
-The "core" workflow looks like:
+1.  **`/sdd:brainstorm`**: Clarifies a rough idea through open-ended questions,
+    runs seven independent reviewer lenses in parallel, and compiles a
+    structured `concepts_brief.md` artifact.
+2.  **`/sdd:draft`**: Turns a concept brief (or notes) into a formal Markdown
+    design document (`design_draft.md`, finalized into `docs/designs/`),
+    pausing after each section for approval.
+3.  **`/sdd:review`**: Runs a five-stage independent review of a design document
+    using fresh subagents to verify simplicity, self-containment, design
+    quality, codebase alignment, and implementation readiness.
 
-1.  **`/egm-brainstorm`**: Start an upstream ideation session. This command
-    prompts the developer to clarify the concept, then spawns a multi-lens Goldfish
-    swarm to stress-test the concept and generate a structured `concepts_brief.md`
-    artifact.
-
-2.  **`/egm-draft`**: Drafts a design doc. This command turns a concept brief or
-    initial idea into a formal markdown design doc under `docs/designs/`, section
-    by section.
-
-3.  **`/egm-review`**: Reviews a design with **Goldfish**. Performs a
-    multi-stage review of a design doc in a fresh, zero-context session to
-    validate its completeness, clarity, self-containment, and readiness.
-
-    This will provide *a lot* of feedback by design. Take what you think is
-    relevant. Ignore the rest. A review of all five stages runs at least 10
-    reviewer subagents, which takes time and tokens; see
+    This produces thorough feedback by design. Accept what is useful and
+    contest or dismiss what does not apply. A full review of all five stages
+    runs at least 10 reviewer subagents, which takes time and tokens; see
     [What does a review cost, and how long does it take?](faq.md#q-what-does-a-review-cost-and-how-long-does-it-take).
-
-4.  **Human Review**: Send a Pull Request with your design to another human. EGM
-    does not replace human oversight, but encourages it. Human reviews are
-    essential for ensuring long-term product consistency and prioritization.
-
-5.  **Implement**: Tell AI to build to the plan. The instructions on how to
-    implement it should be in your design doc. If the LLM makes a minor mistake,
-    feel free to fix it yourself, or ask the LLM to make point fixes. If it is
-    wildly off, update the design doc and try again.
-
-    > NOTE: Every team is going to have different skills that are relevant to
-    > their implementation phase. Readability and style guides, profiling tools,
-    > testing strategies, etc. EGM is not opinionated here. Add your skills to
-    > your implementation plan!
+4.  **Human Review**: Share the design document in a pull request for human
+    review. Automated reviews do not replace team judgment or product
+    prioritization.
+5.  **Implement**: Implement against the approved design plan. Fix small
+    deviations directly; for major architectural changes, update the design doc
+    first.
 
 ## What to Run Next
 
-When you return to a project, use the artifacts below to find the step to
-continue. Check the working directory, your configured
-[artifact directory](harnesses.md#artifact-directory), and `scratch/`.
-Designs live in `docs/designs/`.
+When returning to a project, inspect existing artifacts in the working
+directory, Antigravity's artifact directory, `scratch/`, and `docs/designs/`.
 
-A file shows that a step started, not that it finished. Match reports to the
-design you mean; they may be partial or left over from another run. These are
-starting points, not a required sequence.
+A file indicates that a step started, not that it finished. Match reports to the
+design document you intend to work on.
 
 | Artifact (written by) | Next step |
-| :------------------- | :-------- |
-| No artifacts or design yet | `/egm-brainstorm` for a new idea, or `/egm-bootstrap` to document existing code |
-| `concepts_brief.md` (`/egm-brainstorm`) | Review the brief, then use `/egm-draft`. It can also start from notes or `discussion_summary.md` |
-| `design_draft.md` (`/egm-draft`) | Continue the draft until it is ready to save as `docs/designs/<feature>.md` |
-| `docs/designs/<feature>.md` | Use `/egm-review docs/designs/<feature>.md` when the design is ready for review |
-| `zoom_out_report.md`, `comprehension_report.md`, `critic_report.md`, `intermediate_zoom_out_report.md`, `implementation_readiness_report.md`, or `consolidated_review_report.md` (`/egm-review`) | Check where the review stopped. Continue its pending step, or use `/egm-resolve` on findings from a completed review |
-| `goldfish_review_report.md` (from `/egm-review` or `/egm-resolve`) without `Status: resolved` | Return to the pending resolution step, or use `/egm-resolve` on the report |
-| `goldfish_review_report.md` with `Status: resolved` | Confirm the target and that the full review finished. `/egm-review` can resolve findings before later stages run. Send the design for human review, then implement after approval |
+| :--- | :--- |
+| No artifacts or design yet | `/sdd:brainstorm` for a new idea, `/sdd:bootstrap` to document existing code, or `/sdd:lite` for small changes |
+| `concepts_brief.md` (`/sdd:brainstorm`) | Review the brief, then run `/sdd:draft` (which can also start from notes or `discussion_summary.md`) |
+| `design_draft.md` (`/sdd:draft`) | Continue drafting sections until ready to save as `docs/designs/<feature>.md` |
+| `docs/designs/<feature>.md` | Run `/sdd:review docs/designs/<feature>.md` when ready for independent review |
+| `zoom_out_report.md`, `comprehension_report.md`, `critic_report.md`, `intermediate_zoom_out_report.md`, `implementation_readiness_report.md`, or `consolidated_review_report.md` (`/sdd:review`) | Check which stage finished. Continue to the next stage, or run `/sdd:resolve` on completed findings |
+| `review_resolution_report.md` (from `/sdd:review` or `/sdd:resolve`) without `Status: resolved` | Return to the pending resolution step, or run `/sdd:resolve` on the report |
+| `review_resolution_report.md` with `Status: resolved` | Confirm the target document and that all intended review stages completed. Send for human review, then implement after approval |
 
-Before implementing, confirm which design is in scope, that no review or
-resolution step is pending, and that a human approved the design. A saved
-design or resolved report alone does not establish approval.
-
-Commands above use the same [host-specific forms](../README.md#try-your-first-design)
-as the core loop. For a different task, choose from the
-[skill descriptions](../README.md#choose-a-skill) instead of inferring a stage from files.
-
-## Get Help with Setup
-
-Start with the [harness guide](harnesses.md) and its linked instructions for
-your application. If a skill is missing, check that installation and the
-command form first. If a reviewer cannot read its persona or standards, check
-the application's read permissions. A Goldfish review requires fresh-context
-subagents; without them, stop and use a supported application.
-
-For a usage question the guides do not answer, use
-[Discussions Q&A](https://github.com/google/elephant-goldfish-model/discussions/categories/q-a).
-For a failure, [open an issue](https://github.com/google/elephant-goldfish-model/issues/new?template=bug_report.md)
-with the application version, EGM version or commit, command, and error.
-Remove secrets and private project content from any logs.
+Before implementing, verify which design is in scope, that no review or
+resolution step is pending, and that a human has approved the design.
 
 ## Drift Detection
 
-To ensure that your design specifications and active codebase remain
-synchronized over time, EGM provides a drift detection skill:
+To keep checked-in design documents synchronized with evolving source code, use:
 
-*   **`/egm-drift-report`**: Scan your design directory and referenced code for
-    drift. Any detected divergence should be reconciled. Either update the doc,
-    or the code. Human picks which.
-
-We recommend running this once per week. If you have a regular maintenance
-rotation, incorporating this as a weekly ritual is useful.
+*   **`/sdd:drift-report <dir>`**: Compares each design doc or README in `<dir>`
+    against current code and writes discrepancies to
+    `YYYY-MM-DD_DRIFT_REPORT.md`. For each discrepancy, decide whether to update
+    the document or the code.
 
 ## Bootstrapping Existing Codebases
 
-### Structure
-
-We recommend EGM project directories look something like this:
+### Recommended Project Structure
 
 ```text
 path/to/project
-├── _agents/                   # (optional, but recommended)
-│   └── skills
-│       └── <project>_elephant # Custom skill to load project context.
-│           └── SKILL.md
-└── docs/
-    └── designs/               # EGM design directory
-        ├── SITEMAP.md         # An index of design artifacts
-        └── FEATURE.md         # A detailed design specification
+|-- .antigravity/              # (optional) project-local skills or rules
+|   `-- skills/
+|       `-- project-context/   # Custom skill linking key project docs and code paths
+|           `-- SKILL.md
+`-- docs/
+    `-- designs/               # Checked-in design documents
+        |-- SITEMAP.md         # Index of design artifacts
+        `-- FEATURE.md         # Detailed design specification
 ```
 
-### Bootstrapping
+### Bootstrapping Directory Contracts
 
-`/egm-bootstrap <path/to/project>` automatically generates, formats, and
-performs a first-pass verification of READMEs across a directory tree to
-establish codebase context. Humans should still review this output. It does this
-using a bottom-up, recursive summarization process:
+`/sdd:bootstrap <path/to/project>` generates, updates, and verifies `README.md`
+contracts across a directory tree using bottom-up summarization:
 
-1.  **Leaf Directories**: For each leaf directory, generate a `README.md` that
-    explains the directory's purpose and documents the function of each file.
+1.  **Leaf Directories (Package Contracts)**: Generate a `README.md` documenting
+    each directory's purpose, public interfaces, invariants, side effects, and
+    verification command grounded in real source symbols.
+2.  **Intermediate Directories (Directory Blueprints)**: Summarize child
+    packages and link to verified child contracts.
+3.  **Root Directory (Repository Blueprint)**: Compile the root `README.md`
+    providing a high-level architectural map of top-level subsystems.
 
-2.  **Parent Directories**: Move up the tree recursively, generating parent
-    `README.md` files by summarizing the subdirectories' READMEs.
+### Optional Project Context Skill
 
-3.  **Root Directory**: Compile the root `README.md` to provide a complete,
-    high-level map of the system's architecture.
-
-The structured context hierarchy lets Elephants navigate codebases more easily.
-EGM prefers humans having control of these outputs, which is why this skill
-exists. If all of your design artifacts already reference all the code, READMEs
-may be unnecessary.
-
-### Project Context Skill (Optional)
-
-You can create a custom `<project>-elephant` skill specifically for your
-project. This skill does not need to be complicated. It should tell the LLM
-about your project, and give it links to the context you think is most relevant.
-That's all.
-
-This skill can be a handy way to give LLMs references to code paths, documents,
-and important designs quickly.
-
-As your codebase grows and more design documents are archived, this context
-loader allows the Elephant to retrieve relevant architectural history, enabling
-more informed design discussions and precise feature implementations.
+For larger codebases, you can create a lightweight local `project-context`
+skill pointing to core modules, architectural invariants, and active design
+documents so future sessions can load project context quickly without scanning
+the whole repository.

@@ -29,13 +29,11 @@ python_functions = ["test_*"]
 addopts = "-ra -q --import-mode=importlib"
 
 [tool.ruff]
-exclude = ["site", "distributions", ".claude"]
+exclude = [".venv", "venv"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I"]
-# 99 existing lines exceed the default limit.
 ignore = ["E501"]
 
 [tool.ruff.lint.isort]
-# Google import order: sort by module name, not by import style.
 force-sort-within-sections = true

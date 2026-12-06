@@ -12,15 +12,15 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Unit tests for Style Goldfish calibration and Phase 5 boundary handoffs."""
+"""Unit tests for Style Reviewer calibration and Phase 5 boundary handoffs."""
 
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
-def test_style_goldfish_defines_defensive_prose_calibration_actions() -> None:
-  """Verifies Style Goldfish audits defensive caveats using DROP/CALIBRATE/RELOCATE/KEEP."""
+def test_style_reviewer_defines_defensive_prose_calibration_actions() -> None:
+  """Verifies Style Reviewer audits defensive caveats using DROP/CALIBRATE/RELOCATE/KEEP."""
   style_text = (ROOT / "agents" / "style.md").read_text(encoding="utf-8")
   for action in ("DROP", "CALIBRATE", "RELOCATE", "KEEP"):
     assert f"`{action}`" in style_text, (

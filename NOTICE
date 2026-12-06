@@ -1,0 +1,11 @@
+Spec-Driven Design (sdd)
+
+This project is a derivative work based on the Elephant-Goldfish Model
+(https://github.com/google/elephant-goldfish-model), Copyright 2026 Google LLC,
+licensed under the Apache License, Version 2.0.
+
+Modifications in this fork:
+- Focused exclusively on Antigravity; removed other agent harnesses, adapters,
+  marketing website, and upstream contributor governance files.
+- Renamed the plugin, skills, and reviewer personas to use standard engineering
+  terminology and removed emojis.

@@ -1,45 +1,28 @@
 <!-- Copyright 2026 Google LLC. SPDX-License-Identifier: Apache-2.0 -->
 
-# EGM data handling
+# Data Handling
 
-EGM is a set of skills, reviewer instructions, and local documentation workflows.
-The runtime package does not operate a hosted service, database, analytics client,
-or telemetry endpoint. It does not require a separate EGM account or credentials.
+Spec-Driven Design (`sdd`) is a local collection of Antigravity skills,
+read-only reviewer personas, and document review standards. It does not operate
+a hosted service, database, analytics client, or telemetry endpoint, and it does
+not require a separate account or credentials.
 
-## Inputs and outputs
+## Inputs and Outputs
 
-The host assistant reads the project files, design documents, prompts, and review
-context supplied for the selected task. Those inputs can contain personal or
-confidential information. Provide only the files needed for the review.
+Antigravity reads the project files, design documents, prompts, and explicit
+review context supplied for the active task. Provide only the files needed for
+the review.
 
-EGM writes briefs, design documents, README files, and review reports to the user's
-workspace or the host's artifact storage. Outputs can repeat information from
-the inputs. Local files persist until the user deletes them; EGM does not apply
-an automatic retention period.
+Skills write briefs, design documents, checklists, README contracts, and review
+reports to your workspace or Antigravity's artifact directory. Outputs can quote
+or summarize input files and persist locally until you delete them.
 
-## Processing and external services
+## Processing and External Services
 
-The selected host processes prompts, files, model responses, and agent activity
-under that host's own account settings, terms, and privacy policy. Native agent
-calls use the user's host account. EGM does not control host transcript, artifact,
-backup, or model-provider retention.
+Antigravity processes prompts, files, model responses, and subagent calls under
+your configured Antigravity account and model provider settings.
 
-Bootstrap can run local discovery commands and an existing project-configured
-formatter. A formatter or other user-approved project command may contact a
-package registry or another service. Inspect and authorize those commands using
-the host's permission controls. EGM's runtime declares no MCP server and installs
-no permission-approval hook.
-
-## Development tools
-
-The source repository also contains opt-in integration tests. When explicitly
-enabled, they invoke host CLIs and inspect transcripts produced by their own test
-sessions to verify reviewer isolation. They are excluded from runtime release
-packages. Website and development tooling are also excluded.
-
-## Questions
-
-Use the [issue tracker](https://github.com/google/elephant-goldfish-model/issues)
-for general questions. Do not include credentials, private documents, or personal
-data in public reports. This notice describes the plugin's data flow; it does
-not replace the privacy policies of the host or services the user invokes.
+`/sdd:bootstrap` can run local discovery commands and an existing
+project-configured formatter. Inspect and authorize shell commands through
+Antigravity's normal permission controls. This plugin declares no MCP servers
+and installs no permission-approval hooks.

@@ -20,8 +20,8 @@ from typing import Set
 
 import pytest
 
-# Vendored and generated trees. The test below checks site source routes.
-IGNORED_DIRS = ("node_modules", "dist")
+# Vendored and generated trees.
+IGNORED_DIRS = ("node_modules", "dist", ".venv", "venv")
 
 IGNORED_SCHEMES = (
     "http://",
@@ -113,15 +113,6 @@ def test_relative_markdown_links_resolve_on_disk(
       # Split off the fragment; it is checked against the target's headings
       file_target, _, fragment = target.partition("#")
       if not file_target:
-        continue
-
-      if file_target.startswith("/") and repo_root / "docs/site" in md_file.parents:
-        route = file_target.removeprefix("/")
-        if not route:
-          source = repo_root / "site/src/pages/index.astro"
-        else:
-          source = repo_root / "docs/site" / f"{route}.md"
-        assert source.is_file(), f"Unknown site route '{target}' in {md_file}"
         continue
 
       resolved_path = (md_file.parent / file_target).resolve()
